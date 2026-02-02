@@ -31,5 +31,11 @@ const applicationSchema = new mongoose.Schema(
   }
 );
 
+applicationSchema.index(
+  { student_id: 1, company_id: 1 },
+  { unique: true }
+);
+
+
 const Application = mongoose.model("Application", applicationSchema);
 export default Application;

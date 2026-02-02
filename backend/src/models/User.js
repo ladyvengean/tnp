@@ -42,11 +42,9 @@ const userSchema = new mongoose.Schema(
       },
     },
 
-    year: {
+    batch_year: {
       type: Number,
-      required: function () {
-        return this.role === "student";
-      },
+      required: true
     },
 
     profile_info: {
