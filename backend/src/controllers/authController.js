@@ -21,7 +21,7 @@ export const register = async (req, res) => {
       role,
       branch,
       cgpa,
-      year,
+      batch_year: year,
       profile_info,
     });
 
