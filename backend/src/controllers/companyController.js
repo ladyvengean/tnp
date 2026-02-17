@@ -1,4 +1,49 @@
+import User from "../models/User.js";
 import Company from "../models/Company.js";
+
+export const getCompanyStats = async (req, res) => {
+  try {
+    const company = await Company.findById(req.params.id);
+
+    if (!company) {
+      return res.status(404).json({ message: "Company not found" });
+    }
+
+    const eligibleStudents = await User.find({
+      role: "student",
+      branch: { $in: company.eligible_branches },
+      cgpa: { $gte: company.min_cgpa },
+      batch_year: company.batch_year,
+    });
+
+    const totalEligible = eligibleStudents.length;
+
+    // Branch-wise distribution
+    const branchStats = {};
+
+    eligibleStudents.forEach((student) => {
+      if (branchStats[student.branch]) {
+        branchStats[student.branch]++;
+      } else {
+        branchStats[student.branch] = 1;
+      }
+    });
+
+    res.status(200).json({
+      company: {
+        id: company._id,
+        name: company.company_name,
+        role: company.role,
+      },
+      totalEligible,
+      branchWiseDistribution: branchStats,
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 
 /* ADMIN: Create Notice */
 export const createCompany = async (req, res) => {
